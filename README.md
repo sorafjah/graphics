@@ -6,3 +6,11 @@ https://sorafjah.github.io/graphics/
 
 - 映像はブラウザがその場で描いています（動画ファイルではありません）。曲と効果音も計算で作りました（`tools/music.py`）。
 - 書体は Zen Maru Gothic（SIL Open Font License、`font/OFL.txt`）です。
+
+# 線は、息をする。（sen/）
+
+64本の線だけが、一度も切れずに、平行線、円、多角形、糸かけ、七宝、花、くらげへと変わっていく90秒の映像です。白黒とカラーを選べます。
+
+https://sorafjah.github.io/graphics/sen/
+
+- 音は `tools/music_sen.py` で計算して作りました。書体は Zen Kaku Gothic New（SIL Open Font License、`sen/font/OFL.txt`）です。

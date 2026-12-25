@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>線は、息をする。</title>
+<meta name="description" content="64本の線だけが、一度も切れずに、平行線、円、多角形、糸かけ、七宝、花、くらげへと変わっていく90秒の映像。白黒とカラーを選べて、指でふれると線がよけます。">
+<meta name="theme-color" content="#F1F2F0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="線は、息をする。">
+<meta property="og:description" content="64本の線だけが、一度も切れずに、平行線、円、多角形、糸かけ、七宝、花、くらげへと変わっていく90秒の映像。白黒とカラーを選べて、指でふれると線がよけます。">
+<meta property="og:url" content="https://sorafjah.github.io/graphics/sen/">
+<meta property="og:image" content="https://sorafjah.github.io/graphics/sen/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230D0E11'/%3E%3Cg fill='none' stroke='%23F1F2F0' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3Ccircle cx='16' cy='16' r='7'/%3E%3Ccircle cx='16' cy='16' r='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css?v=4"><link rel="stylesheet" href="sen.css?v=1">
+</head><body class="poster">
+<main id="stage">
+  <canvas id="film" aria-label="64本の線が文様を変えていく映像"></canvas>
+  <div id="open">
+    <h1 class="ttl">線は、息をする。</h1>
+    <div class="acts"><button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>再生する</span></button><div class="seg" role="group" aria-label="色"><button data-col="0" aria-pressed="true">白黒</button><button data-col="1" aria-pressed="false">カラー</button></div></div>
+    <p>90秒。音が出ます。指でなぞると、線がよけます。しま模様が動くので、目が疲れたら休んでください。</p>
+    <div class="links"><button class="text" data-help>下のバーの使いかた</button><button class="text" data-sheet>この動きのしくみ</button><a class="text" href="../">前の作品「まる、いってくる。」</a></div>
+  </div>
+  <div id="bar" hidden>
+    <div id="menu" hidden>
+      <div id="chips"></div>
+      <div class="seg" role="group" aria-label="色"><button data-col="0" aria-pressed="true">白黒</button><button data-col="1" aria-pressed="false">カラー</button></div>
+      <div class="row">
+        <button id="slow" aria-pressed="false">ゆっくり</button>
+        <button id="snd" aria-pressed="true">音</button>
+        <button data-sheet>しくみ</button>
+        <button data-help>使いかた</button>
+        <button id="hide">操作をかくす</button>
+      </div>
+    </div>
+    <button id="pp" aria-label="一時停止"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <input id="seek" type="range" min="0" max="90" step="0.01" value="0" aria-label="再生位置">
+    <button id="more" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.5H4zM4 10.75h16v2.5H4zM4 15.5h16V18H4z"/></svg></button>
+  </div>
+</main>
+<section id="sheet" hidden aria-labelledby="sh1">
+  <header><h1 id="sh1">64本の線のしくみ</h1><button id="close">映像にもどる</button></header>
+  <div class="in">
+    <h2>無機質な形、生き物の動き</h2>
+    <p>使ったのは、64本の線だけです。白黒とカラーを選べます。カラーは、線の色を場面ごとに3色まで決めています。形はどれも、定規やコンパスでかける決まりどおりのもの。いっぽう動きは、4秒に1回の呼吸と、1秒に1回の心拍に合わせています。形と動きを逆の性格にすると、冷たいのに生きているように見えます。</p>
+    <div class="ask big"><pre id="tpl">64本の線だけでできた映像を作ってください。
+
+形：定規とコンパスでかけるような、正確な幾何学の文様だけ
+動き：生き物のように。4秒で1回の呼吸をして、動きは少し遅れて端まで伝わる
+つなぎ：線は消えたり増えたりしない。同じ64本が動いて次の文様になる
+順番：（1本の線、平行線、同心円、多角形、七宝文様、花、くらげ）
+色：白黒とカラーを切りかえられるように。カラーは1場面3色まで
+使わないもの：光、ぼかし、影
+音：低い持続音とガラスのような音。呼吸と心拍に合わせる
+さわると：指の近くの線がよけて、離すと揺れてもどる</pre><button class="copy" data-copy="tpl">コピー</button></div>
+    <h2>9つの場面と頼み方</h2>
+    <div id="cards"></div>
+  </div>
+</section>
+<dialog id="help" aria-labelledby="hh">
+  <h2 id="hh">下のバーの使いかた</h2>
+  <div class="demo" aria-hidden="true"><b>1</b><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>2</b><i class="line"></i><b>3</b><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2.5H4zM4 10.75h16v2.5H4zM4 15.5h16V18H4z"/></svg></i></div>
+  <ol>
+    <li><b>1</b><p><strong>再生と一時停止</strong>映像を軽くタップしても同じです。</p></li>
+    <li><b>2</b><p><strong>見たい所へ動かす</strong>丸いつまみを指で左右に動かします。</p></li>
+    <li><b>3</b><p><strong>メニューを開く</strong>もう一度押すと閉じます。</p></li>
+  </ol>
+  <h3>メニューの中</h3>
+  <dl>
+    <dt>一・波・円…</dt><dd>その場面から見ます</dd>
+    <dt>白黒・カラー</dt><dd>色を選びます。見ている途中でも変えられます</dd>
+    <dt>ゆっくり</dt><dd>動きをゆっくりにします。音も低くなります</dd>
+    <dt>音</dt><dd>音を出す・消す</dd>
+    <dt>しくみ</dt><dd>場面の説明と、AIへの頼み方が読めます</dd>
+    <dt>操作をかくす</dt><dd>映像だけにします。画面をタップするともどります</dd>
+  </dl>
+  <form method="dialog"><button>とじる</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="lines.js"></script><script src="recipes.js"></script><script src="app.js"></script>
+</body></html>
