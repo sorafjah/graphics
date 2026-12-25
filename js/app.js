@@ -56,6 +56,7 @@
     playing ? pause() : play();
   });
   addEventListener('keydown', e => {
+    if ($('#help').open) return;
     if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
     if (e.target.matches('button,input') && e.key !== 'Escape') return;
     if (e.key === ' ') { e.preventDefault(); if (body.classList.contains('poster')) vt = 0; playing ? pause() : play(); }
@@ -101,6 +102,8 @@
   function openSheet(e) { from = e.currentTarget; menu(false); if (playing) pause(); build(); $('#sheet').hidden = false; $('#stage').inert = true; $('#close').focus({ preventScroll: true }); }
   function closeSheet() { $('#sheet').hidden = true; $('#stage').inert = false; dirty = true; from && from.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = openSheet); $('#close').onclick = closeSheet;
+  document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { if (playing) pause(); menu(false); $('#help').showModal(); $('#help').scrollTop = 0; });
+  $('#help').addEventListener('click', e => { if (e.target === $('#help')) $('#help').close(); });
   document.addEventListener('click', async e => {
     const id = e.target.dataset && e.target.dataset.copy; if (!id) return; const n = document.getElementById(id); let ok = true;
     try { await navigator.clipboard.writeText(n.textContent); } catch (_) { const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok = document.execCommand('copy'); }

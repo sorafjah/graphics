@@ -12,14 +12,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F0412A'/%3E%3C/svg%3E">
 <link rel="preload" href="font/maru-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head><body class="poster">
 <main id="stage">
   <canvas id="film" aria-label="赤いまるが姿を変えていく映像"></canvas>
   <div id="open">
     <button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>再生する</span></button>
     <p>72秒。音が出ます。後半に大きく動く場面があります。</p>
-    <button class="text" data-sheet>この動きの頼み方</button>
+    <div class="links"><button class="text" data-help>下のバーの使いかた</button><button class="text" data-sheet>この動きの頼み方</button></div>
   </div>
   <div id="bar" hidden>
     <div id="menu" hidden>
@@ -28,6 +28,7 @@
         <button id="slow" aria-pressed="false">ゆっくり</button>
         <button id="snd" aria-pressed="true">音</button>
         <button data-sheet>頼み方</button>
+        <button data-help>使いかた</button>
         <button id="hide">操作をかくす</button>
       </div>
     </div>
@@ -65,6 +66,24 @@
     <div id="cards"></div>
   </div>
 </section>
+<dialog id="help" aria-labelledby="hh">
+  <h2 id="hh">下のバーの使いかた</h2>
+  <div class="demo" aria-hidden="true"><b>1</b><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>2</b><i class="line"></i><b>3</b><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2.5H4zM4 10.75h16v2.5H4zM4 15.5h16V18H4z"/></svg></i></div>
+  <ol>
+    <li><b>1</b><p><strong>再生と一時停止</strong>映像をタップしても同じです。</p></li>
+    <li><b>2</b><p><strong>見たい所へ動かす</strong>赤いまるを指で左右に動かします。</p></li>
+    <li><b>3</b><p><strong>メニューを開く</strong>もう一度押すと閉じます。</p></li>
+  </ol>
+  <h3>メニューの中</h3>
+  <dl>
+    <dt>点・線・形…</dt><dd>その場面から見ます</dd>
+    <dt>ゆっくり</dt><dd>動きをゆっくりにします。音も低くなります</dd>
+    <dt>音</dt><dd>音を出す・消す</dd>
+    <dt>頼み方</dt><dd>AIへの頼み方を読んでコピーできます</dd>
+    <dt>操作をかくす</dt><dd>映像だけにします。画面をタップするともどります</dd>
+  </dl>
+  <form method="dialog"><button>とじる</button></form>
+</dialog>
 <div id="toast" role="status"></div>
-<script src="js/lib.js"></script><script src="js/scenes.js"></script><script src="js/recipes.js"></script><script src="js/app.js?v=2"></script>
+<script src="js/lib.js"></script><script src="js/scenes.js"></script><script src="js/recipes.js"></script><script src="js/app.js?v=3"></script>
 </body></html>
