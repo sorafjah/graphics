@@ -1,9 +1,9 @@
 (() => {
   const $ = s => document.querySelector(s), film = $('#film'), cx = film.getContext('2d'), body = document.body, END = 72, POSTER = 4.35;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let vt = POSTER, playing = false, rate = 1, muted = false, homing = false, ac, gain, buf, src, a0 = 0, v0 = 0, last = 0, seekWas = false, idleT, dirty = true;
+  let vt = POSTER, playing = false, rate = 1, muted = false, homing = false, ac, gain, buf, src, a0 = 0, v0 = 0, last = 0, seekWas = false, dirty = true;
 
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; film.width = Math.round(w * d); film.height = Math.round(h * d); dirty = true; };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = film.clientWidth || innerWidth, h = film.clientHeight || innerHeight; film.width = Math.round(w * d); film.height = Math.round(h * d); dirty = true; };
   addEventListener('resize', size); size();
 
   // ---- 音。映像は音の時計に合わせる
@@ -25,35 +25,42 @@
     src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; src.connect(gain); src.start(0, Math.max(0, vt));
   }
   async function play() {
-    if (playing) return; const p = audio(); homing = false; body.classList.remove('poster'); $('#bar').hidden = false; wake();
+    if (playing) return; const p = audio(); homing = false; body.classList.remove('poster'); dock(true);
     await Promise.race([p, new Promise(r => setTimeout(r, 4000))]);
     if (ac && ac.state !== 'running') await Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
     if (!$('#sheet').hidden) return; playing = true; startSrc(); icon();
   }
-  function pause() { playing = false; stopSrc(); icon(); wake(); }
+  function pause() { playing = false; stopSrc(); icon(); }
   function seek(t) { vt = clamp(t, 0, END - .01); homing = false; dirty = true; if (playing) startSrc(); }
   function icon() { $('#ppi').setAttribute('d', playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l13-7.5z'); $('#pp').setAttribute('aria-label', playing ? '一時停止' : '再生'); }
-  function wake() { body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (playing) body.classList.add('idle'); }, 2600); }
+  // 操作欄は映像の下に置く（かぶせない）
+  function dock(on) { $('#bar').hidden = !on; body.classList.toggle('dock', on); if (!on) menu(false); size(); }
+  function menu(on) { $('#menu').hidden = !on; $('#more').setAttribute('aria-expanded', on); }
 
   // ---- 操作
-  const chips = SCENES.map((s, i) => { const b = document.createElement('button'); b.textContent = s.kanji; b.setAttribute('aria-label', RECIPES[i][0]); b.onclick = () => { seek(s.at); wake(); if (!playing) play(); }; $('#chips').append(b); return b; });
+  const chips = SCENES.map((s, i) => { const b = document.createElement('button'); b.textContent = s.kanji; b.setAttribute('aria-label', RECIPES[i][0]); b.onclick = () => { seek(s.at); menu(false); if (!playing) play(); }; $('#chips').append(b); return b; });
+  $('#more').onclick = () => menu($('#menu').hidden);
+  $('#hide').onclick = () => dock(false);
   $('#go').onclick = () => { vt = 0; play(); };
   $('#pp').onclick = () => playing ? pause() : play();
-  $('#slow').onclick = e => { rate = rate === 1 ? .3 : 1; e.currentTarget.setAttribute('aria-pressed', rate !== 1); if (playing) startSrc(); wake(); };
-  $('#snd').onclick = e => { muted = !muted; e.currentTarget.setAttribute('aria-pressed', !muted); if (gain) gain.gain.setValueAtTime(muted ? 0 : 1, ac.currentTime); wake(); };
+  $('#slow').onclick = e => { rate = rate === 1 ? .3 : 1; e.currentTarget.setAttribute('aria-pressed', rate !== 1); if (playing) startSrc(); };
+  $('#snd').onclick = e => { muted = !muted; e.currentTarget.setAttribute('aria-pressed', !muted); if (gain) gain.gain.setValueAtTime(muted ? 0 : 1, ac.currentTime); };
   const sk = $('#seek');
   sk.addEventListener('pointerdown', () => { seekWas = playing; if (playing) pause(); });
-  sk.addEventListener('input', () => { seek(+sk.value); wake(); });
+  sk.addEventListener('input', () => { seek(+sk.value); });
   sk.addEventListener('change', () => { if (seekWas) play(); seekWas = false; });
-  let ptr = ''; film.addEventListener('pointerdown', e => { ptr = e.pointerType; });
-  film.addEventListener('click', () => { if (body.classList.contains('poster')) return; if (ptr === 'mouse') { playing ? pause() : play(); return; } if (body.classList.contains('idle')) wake(); else if (playing) { clearTimeout(idleT); body.classList.add('idle'); } });
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && playing) wake(); });
+  film.addEventListener('click', () => {
+    if (body.classList.contains('poster')) return;
+    if (!$('#menu').hidden) return menu(false);
+    if ($('#bar').hidden) return dock(true);
+    playing ? pause() : play();
+  });
   addEventListener('keydown', e => {
     if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
     if (e.target.matches('button,input') && e.key !== 'Escape') return;
     if (e.key === ' ') { e.preventDefault(); if (body.classList.contains('poster')) vt = 0; playing ? pause() : play(); }
     if (body.classList.contains('poster')) return;
-    if (e.key === 'ArrowRight') { seek(vt + 2); wake(); } if (e.key === 'ArrowLeft') { seek(vt - 2); wake(); }
+    if (e.key === 'ArrowRight') seek(vt + 2); if (e.key === 'ArrowLeft') seek(vt - 2); if (e.key === 'Escape') menu(false);
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 
@@ -65,7 +72,7 @@
       vt += dt * rate;
       if (src && ac.state === 'running') { const lat = Math.min(.2, ac.outputLatency || ac.baseLatency || 0), at = v0 + (ac.currentTime - a0 - lat) * rate, er = at - vt; vt = Math.abs(er) > .12 ? at : vt + er * .08; vt = Math.max(v0, vt); }
       if (vt >= END) { homing = true; vt -= END; startSrc(); } // 終わりの絵＝始まりの絵。そのまま表紙へもどる
-      if (homing && vt >= POSTER) { vt = POSTER; playing = false; homing = false; stopSrc(); body.classList.add('poster'); body.classList.remove('idle'); $('#bar').hidden = true; }
+      if (homing && vt >= POSTER) { vt = POSTER; playing = false; homing = false; stopSrc(); body.classList.add('poster'); dock(false); }
       dirty = true;
     }
     if (dirty && $('#sheet').hidden) {
@@ -91,7 +98,7 @@
   }
   function cards(now) { for (const [cv, o] of live) if (o.on && (!calm || !o.drawn)) { paint(o.c, cv.width, cv.height, calm ? (o.a + o.b) / 2 : o.a + now / 1000 % (o.b - o.a)); o.drawn = true; } }
   let from;
-  function openSheet(e) { from = e.currentTarget; if (playing) pause(); build(); $('#sheet').hidden = false; $('#stage').inert = true; $('#close').focus({ preventScroll: true }); }
+  function openSheet(e) { from = e.currentTarget; menu(false); if (playing) pause(); build(); $('#sheet').hidden = false; $('#stage').inert = true; $('#close').focus({ preventScroll: true }); }
   function closeSheet() { $('#sheet').hidden = true; $('#stage').inert = false; dirty = true; from && from.focus({ preventScroll: true }); }
   document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = openSheet); $('#close').onclick = closeSheet;
   document.addEventListener('click', async e => {

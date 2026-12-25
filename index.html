@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F0412A'/%3E%3C/svg%3E">
 <link rel="preload" href="font/maru-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head><body class="poster">
 <main id="stage">
   <canvas id="film" aria-label="赤いまるが姿を変えていく映像"></canvas>
@@ -22,14 +22,18 @@
     <button class="text" data-sheet>この動きの頼み方</button>
   </div>
   <div id="bar" hidden>
-    <input id="seek" type="range" min="0" max="72" step="0.01" value="0" aria-label="再生位置">
-    <div id="chips"></div>
-    <div class="row">
-      <button id="pp" aria-label="一時停止"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-      <button id="slow" aria-pressed="false">ゆっくり</button>
-      <button id="snd" aria-pressed="true">音</button>
-      <button data-sheet>頼み方</button>
+    <div id="menu" hidden>
+      <div id="chips"></div>
+      <div class="row">
+        <button id="slow" aria-pressed="false">ゆっくり</button>
+        <button id="snd" aria-pressed="true">音</button>
+        <button data-sheet>頼み方</button>
+        <button id="hide">操作をかくす</button>
+      </div>
     </div>
+    <button id="pp" aria-label="一時停止"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <input id="seek" type="range" min="0" max="72" step="0.01" value="0" aria-label="再生位置">
+    <button id="more" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.5H4zM4 10.75h16v2.5H4zM4 15.5h16V18H4z"/></svg></button>
   </div>
 </main>
 <section id="sheet" hidden aria-labelledby="sh1">
@@ -62,5 +66,5 @@
   </div>
 </section>
 <div id="toast" role="status"></div>
-<script src="js/lib.js"></script><script src="js/scenes.js"></script><script src="js/recipes.js"></script><script src="js/app.js"></script>
+<script src="js/lib.js"></script><script src="js/scenes.js"></script><script src="js/recipes.js"></script><script src="js/app.js?v=2"></script>
 </body></html>

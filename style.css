@@ -15,20 +15,23 @@ button svg{width:24px;height:24px;fill:currentColor;display:block}
 #open p{margin:4px 0 0;font-size:15px;line-height:1.5}
 #go{display:flex;align-items:center;gap:8px;background:var(--k);color:#fff;font-size:20px;min-height:60px;border-radius:30px;padding:0 32px 0 26px}
 #open .text{background:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-#bar{position:absolute;left:50%;transform:translateX(-50%);width:min(680px,100% - 16px);bottom:max(8px,env(safe-area-inset-bottom));background:var(--k);border-radius:26px;padding:6px 12px 12px;transition:opacity .25s,visibility .25s}
-.idle #bar{opacity:0;visibility:hidden}
-.idle #film{cursor:none}
-#seek{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;background:none;display:block;cursor:pointer}
+:root{--dock:calc(56px + env(safe-area-inset-bottom))}
+.dock #film{height:calc(100% - var(--dock))}
+#bar{position:absolute;left:0;right:0;bottom:0;height:var(--dock);padding:4px 10px env(safe-area-inset-bottom);display:flex;align-items:center;gap:10px;background:var(--k)}
+#pp,#more{flex:none;width:48px;min-height:48px;padding:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center}
+#more[aria-expanded=true]{background:var(--y);color:var(--k)}
+#menu{position:absolute;right:8px;bottom:calc(100% + 8px);width:min(460px,100% - 16px);max-height:calc(100vh - var(--dock) - 16px);overflow-y:auto;background:var(--k);border-radius:20px;padding:10px}
+#seek{-webkit-appearance:none;appearance:none;flex:1;height:44px;margin:0;background:none;display:block;cursor:pointer}
 #seek::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--y) var(--v,0%),#4a5475 var(--v,0%))}
 #seek::-moz-range-track{height:6px;border-radius:3px;background:#4a5475}
 #seek::-moz-range-progress{height:6px;border-radius:3px;background:var(--y)}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--r)}
-#seek::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--r)}
-#chips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:8px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--r)}
+#seek::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--r)}
+#chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
 #chips button{padding:0;min-height:44px;border-radius:12px;background:#2a3557;color:#fff;font-size:17px}
 #chips button[aria-current=true]{background:var(--y);color:var(--k)}
-.row{display:flex;gap:6px}
-.row button{flex:1;padding:0 8px;background:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row button{padding:0 8px;white-space:nowrap}
 .row button[aria-pressed=true]{background:var(--b)}
 #snd[aria-pressed=false]{background:#4a5475;color:#fff;text-decoration:line-through;text-decoration-thickness:2px}
 #sheet{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--w);-webkit-overflow-scrolling:touch}
@@ -55,9 +58,8 @@ pre,.ask p{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;use
 .card .d{margin:4px 0 14px}
 @media(min-width:760px){.card{grid-template-columns:44% 1fr;gap:28px;align-items:center}}
 @media(max-height:520px){#open{flex-direction:row;justify-content:center;gap:14px;bottom:10px}#open p{max-width:15em;text-align:left;font-size:13px;margin:0}#go{min-height:48px;font-size:17px}
- #bar{display:grid;grid-template-columns:1fr auto;column-gap:10px;width:calc(100% - 24px);padding:2px 12px 8px}#seek{grid-column:1/-1;height:34px}#chips{margin:0}}
+}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--k);color:#fff;border-radius:22px;padding:10px 22px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #open p{text-wrap:balance}
 @media(orientation:landscape){#film{transition:transform .55s cubic-bezier(.4,0,.2,1)}.poster #film{transform:translateY(-17vh)}}
-@media(max-height:520px){.row button{flex:none;padding:0 13px}#chips{align-self:center}}
