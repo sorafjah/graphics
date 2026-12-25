@@ -1,0 +1,105 @@
+(() => {
+  const $ = s => document.querySelector(s), film = $('#film'), cx = film.getContext('2d'), body = document.body, END = 72, POSTER = 4.35;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let vt = POSTER, playing = false, rate = 1, muted = false, homing = false, ac, gain, buf, src, a0 = 0, v0 = 0, last = 0, seekWas = false, idleT, dirty = true;
+
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; film.width = Math.round(w * d); film.height = Math.round(h * d); dirty = true; };
+  addEventListener('resize', size); size();
+
+  // ---- 音。映像は音の時計に合わせる
+  const raw = fetch('audio/maru.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  let ready;
+  function audio() {
+    if (!ready) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return ready = Promise.resolve();
+      ac = new A(); gain = ac.createGain(); gain.connect(ac.destination);
+      ready = raw.then(b => b && new Promise(ok => ac.decodeAudioData(b, x => { buf = x; ok(); }, () => ok())));
+    }
+    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+    return ready;
+  }
+  function stopSrc() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+  function startSrc() {
+    stopSrc(); v0 = vt; a0 = ac ? ac.currentTime : 0; if (!buf || vt >= END) return;
+    gain.gain.cancelScheduledValues(0); gain.gain.setValueAtTime(muted ? 0 : 1, ac.currentTime);
+    src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; src.connect(gain); src.start(0, Math.max(0, vt));
+  }
+  async function play() {
+    if (playing) return; const p = audio(); homing = false; body.classList.remove('poster'); $('#bar').hidden = false; wake();
+    await Promise.race([p, new Promise(r => setTimeout(r, 4000))]);
+    if (ac && ac.state !== 'running') await Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
+    if (!$('#sheet').hidden) return; playing = true; startSrc(); icon();
+  }
+  function pause() { playing = false; stopSrc(); icon(); wake(); }
+  function seek(t) { vt = clamp(t, 0, END - .01); homing = false; dirty = true; if (playing) startSrc(); }
+  function icon() { $('#ppi').setAttribute('d', playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l13-7.5z'); $('#pp').setAttribute('aria-label', playing ? '一時停止' : '再生'); }
+  function wake() { body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (playing) body.classList.add('idle'); }, 2600); }
+
+  // ---- 操作
+  const chips = SCENES.map((s, i) => { const b = document.createElement('button'); b.textContent = s.kanji; b.setAttribute('aria-label', RECIPES[i][0]); b.onclick = () => { seek(s.at); wake(); if (!playing) play(); }; $('#chips').append(b); return b; });
+  $('#go').onclick = () => { vt = 0; play(); };
+  $('#pp').onclick = () => playing ? pause() : play();
+  $('#slow').onclick = e => { rate = rate === 1 ? .3 : 1; e.currentTarget.setAttribute('aria-pressed', rate !== 1); if (playing) startSrc(); wake(); };
+  $('#snd').onclick = e => { muted = !muted; e.currentTarget.setAttribute('aria-pressed', !muted); if (gain) gain.gain.setValueAtTime(muted ? 0 : 1, ac.currentTime); wake(); };
+  const sk = $('#seek');
+  sk.addEventListener('pointerdown', () => { seekWas = playing; if (playing) pause(); });
+  sk.addEventListener('input', () => { seek(+sk.value); wake(); });
+  sk.addEventListener('change', () => { if (seekWas) play(); seekWas = false; });
+  let ptr = ''; film.addEventListener('pointerdown', e => { ptr = e.pointerType; });
+  film.addEventListener('click', () => { if (body.classList.contains('poster')) return; if (ptr === 'mouse') { playing ? pause() : play(); return; } if (body.classList.contains('idle')) wake(); else if (playing) { clearTimeout(idleT); body.classList.add('idle'); } });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && playing) wake(); });
+  addEventListener('keydown', e => {
+    if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+    if (e.target.matches('button,input') && e.key !== 'Escape') return;
+    if (e.key === ' ') { e.preventDefault(); if (body.classList.contains('poster')) vt = 0; playing ? pause() : play(); }
+    if (body.classList.contains('poster')) return;
+    if (e.key === 'ArrowRight') { seek(vt + 2); wake(); } if (e.key === 'ArrowLeft') { seek(vt - 2); wake(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+
+  // ---- 毎フレーム
+  let shownI = -1;
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing) {
+      vt += dt * rate;
+      if (src && ac.state === 'running') { const lat = Math.min(.2, ac.outputLatency || ac.baseLatency || 0), at = v0 + (ac.currentTime - a0 - lat) * rate, er = at - vt; vt = Math.abs(er) > .12 ? at : vt + er * .08; vt = Math.max(v0, vt); }
+      if (vt >= END) { homing = true; vt -= END; startSrc(); } // 終わりの絵＝始まりの絵。そのまま表紙へもどる
+      if (homing && vt >= POSTER) { vt = POSTER; playing = false; homing = false; stopSrc(); body.classList.add('poster'); body.classList.remove('idle'); $('#bar').hidden = true; }
+      dirty = true;
+    }
+    if (dirty && $('#sheet').hidden) {
+      paint(cx, film.width, film.height, vt); dirty = false;
+      if (!$('#bar').hidden) { sk.value = vt; sk.style.setProperty('--v', vt / END * 100 + '%'); const i = sceneAt(vt); if (i !== shownI) { shownI = i; chips.forEach((b, k) => b.setAttribute('aria-current', k === i)); } }
+    }
+    if (!$('#sheet').hidden) cards(now);
+    requestAnimationFrame(frame);
+  }
+
+  // ---- 頼み方
+  const live = new Map(); let built = false;
+  function build() {
+    if (built) return; built = true;
+    const io = new IntersectionObserver(es => es.forEach(e => { live.get(e.target).on = e.isIntersecting; }), { root: $('#sheet'), rootMargin: '80px' });
+    RECIPES.forEach(([title, can, ask, a, b], i) => {
+      const el = document.createElement('article'); el.className = 'card';
+      el.innerHTML = '<canvas width="600" height="450" role="img"></canvas><div><h3></h3><p class="d"></p><div class="ask"><p></p><button class="copy">コピー</button></div></div>';
+      const cv = el.querySelector('canvas'); cv.setAttribute('aria-label', title + 'の動き'); el.querySelector('h3').textContent = title; el.querySelector('.d').textContent = can;
+      const p = el.querySelector('.ask p'); p.id = 'ask' + i; p.textContent = ask; el.querySelector('.copy').dataset.copy = p.id;
+      $('#cards').append(el); live.set(cv, { on: false, c: cv.getContext('2d'), a, b, drawn: false }); io.observe(cv);
+    });
+  }
+  function cards(now) { for (const [cv, o] of live) if (o.on && (!calm || !o.drawn)) { paint(o.c, cv.width, cv.height, calm ? (o.a + o.b) / 2 : o.a + now / 1000 % (o.b - o.a)); o.drawn = true; } }
+  let from;
+  function openSheet(e) { from = e.currentTarget; if (playing) pause(); build(); $('#sheet').hidden = false; $('#stage').inert = true; $('#close').focus({ preventScroll: true }); }
+  function closeSheet() { $('#sheet').hidden = true; $('#stage').inert = false; dirty = true; from && from.focus({ preventScroll: true }); }
+  document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = openSheet); $('#close').onclick = closeSheet;
+  document.addEventListener('click', async e => {
+    const id = e.target.dataset && e.target.dataset.copy; if (!id) return; const n = document.getElementById(id); let ok = true;
+    try { await navigator.clipboard.writeText(n.textContent); } catch (_) { const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok = document.execCommand('copy'); }
+    const t = $('#toast'); t.textContent = ok ? 'コピーしました' : '文を選びました。長押しでコピーできます'; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1800);
+  });
+
+  window.__G = { get t() { return vt; }, get playing() { return playing; }, get audio() { return !!buf; }, seek, play, pause };
+  document.fonts.load('900 60px Maru', 'まるいってくうごく').catch(() => {}).then(() => { GLYPH = null; dirty = true; requestAnimationFrame(t => { last = t; frame(t); }); });
+})();
