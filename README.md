@@ -14,3 +14,12 @@ https://sorafjah.github.io/graphics/
 https://sorafjah.github.io/graphics/sen/
 
 - 音は `tools/music_sen.py` で計算して作りました。書体は Zen Kaku Gothic New（SIL Open Font License、`sen/font/OFL.txt`）です。
+
+# さわると、おどる。（sawaru/）
+
+指でさわると、動き・音・色・形・背景が変わるモーショングラフィックスです。ことば、かたち、すみながし、げん、ぷに、ひかり、はえる、タイルの8つの世界があり、おまかせでは順に移り変わります。何が変わるかは設定で選べます。
+
+https://sorafjah.github.io/graphics/sawaru/
+
+- 絵も音もブラウザがその場で作っています。世界ごとの処理は `sawaru/worlds/`、音は `sawaru/sound.js`、指の入力と設定は `sawaru/app.js` です。
+- 書体は Dela Gothic One と BIZ UDPGothic（SIL Open Font License、`sawaru/font/`）です。

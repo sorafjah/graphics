@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>さわると、おどる。</title>
+<meta name="description" content="指でさわると、動き・音・色・形が変わるモーショングラフィック。ことば、図形、すみながし、弦、草花など8つの世界があります。何が変わるかは設定で選べます。">
+<meta name="theme-color" content="#E8331F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="さわると、おどる。">
+<meta property="og:description" content="指でさわると、動き・音・色・形が変わるモーショングラフィック。8つの世界で遊べます。">
+<meta property="og:url" content="https://sorafjah.github.io/graphics/sawaru/">
+<meta property="og:image" content="https://sorafjah.github.io/graphics/sawaru/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E8331F'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23FFF6E8'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23FFC83A' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="preload" href="font/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sawaru.css?v=1">
+</head><body>
+<h1 class="vh">さわると、おどる。</h1>
+<canvas id="cv" aria-label="指でさわると動き、音、色が変わる絵"></canvas>
+<p id="hint">画面のどこでも、さわってください。<br>音が出ます。</p>
+<div id="toast" role="status"><b></b><span></span></div>
+<div id="ui" hidden>
+  <button id="next">つぎの世界<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></button>
+  <button id="open" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>設定</button>
+</div>
+<section id="sheet" hidden aria-label="設定">
+  <header><h2>設定</h2><button id="close">とじる</button></header>
+  <div class="in">
+    <h3>世界</h3>
+    <div id="worlds"></div>
+    <h3>さわると変わるもの</h3>
+    <div class="chips"><button data-k="color" data-t>色</button><button data-k="sound" data-t>音</button><button data-k="shape" data-t>形</button><button data-k="bg" data-t>背景</button></div>
+    <h3>ノリ</h3>
+    <div class="seg" data-k="nori"><button data-v="auto">おまかせ</button><button data-v="slow">ゆったり</button><button data-v="mid">ふつう</button><button data-v="fast">きびきび</button></div>
+    <h3>配色</h3>
+    <div id="pals" data-k="pal"></div>
+    <h3>音色</h3>
+    <div class="chips" data-k="voice"><button data-v="auto">おまかせ</button><button data-v="mallet">木琴</button><button data-v="glass">ガラス</button><button data-v="string">弦</button><button data-v="voice">声</button><button data-v="water">水</button><button data-v="wood">木</button><button data-v="pop">ポン</button></div>
+    <h3>形の大きさ</h3>
+    <div class="seg" data-k="size"><button data-v="s">小さい</button><button data-v="m">ふつう</button><button data-v="l">大きい</button></div>
+    <h3>くりかえし</h3>
+    <p>さわった動きが、少しあとに同じ場所でもう一度出ます。白い輪が目印です。</p>
+    <div class="seg" data-k="loop"><button data-v="none">なし</button><button data-v="few">2回</button><button data-v="all">ずっと</button></div>
+    <button class="sw" data-k="back" data-t><span>伴奏<small>たくさんさわると、楽器がふえます</small></span><i></i></button>
+    <button class="sw" data-k="idle" data-t><span>休むと自動で動く<small>7秒さわらないと、ひとりで動きます</small></span><i></i></button>
+    <h3>さわりかた</h3>
+    <dl><dt>おす</dt><dd>何かが生まれます。</dd><dt>なぞる</dt><dd>流れたり、つづいたりします。</dd><dt>長くおす</dt><dd>力がたまり、はなすと広がって背景が変わります。</dd><dt>何本もの指</dt><dd>同時にさわれます。</dd></dl>
+    <div class="acts"><button id="photo">いまの絵を保存</button><button id="hideui">ボタンをかくす</button><button id="reset">はじめの設定にもどす</button></div>
+    <p class="links"><a href="../">まる、いってくる。</a><a href="../sen/">線は、息をする。</a></p>
+  </div>
+</section>
+<script src="core.js?v=1"></script><script src="sound.js?v=1"></script>
+<script src="worlds/kotoba.js?v=1"></script><script src="worlds/katachi.js?v=1"></script><script src="worlds/sumi.js?v=1"></script><script src="worlds/gen.js?v=1"></script><script src="worlds/puni.js?v=1"></script><script src="worlds/hikari.js?v=1"></script><script src="worlds/haeru.js?v=1"></script><script src="worlds/tile.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body></html>
