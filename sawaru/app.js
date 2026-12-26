@@ -81,7 +81,7 @@ function tick(dt){
   if(G.started&&G.cfg.idle&&idleT>7&&G.beat>nextIdle){nextIdle=Math.floor(G.beat)+(G.world.rest||pick([1,2,2,3]));idlePlay()}
   if(G.started&&G.cfg.world==='auto'&&!Q.get('w')&&wAge>50&&idleT>1.4&&$('#sheet').hidden)go(nextWorld(),G.look.x,G.look.y);
   G.stepFlood(m);G.world.update(Math.min(m,.05));
-  const paint=G.cfg.style!=='flat'&&cur!=='nijimi',dc=paint?octx:ctx;dc.setTransform(G.dpr,0,0,G.dpr,0,0);dc.globalAlpha=1;G.world.draw(dc);
+  const paint=G.cfg.style!=='flat'&&(cur!=='nijimi'||G.cfg.style==='crayon'||G.cfg.style==='oil'),dc=paint?octx:ctx;dc.setTransform(G.dpr,0,0,G.dpr,0,0);dc.globalAlpha=1;G.world.draw(dc);
   ctx.setTransform(G.dpr,0,0,G.dpr,0,0);ctx.globalAlpha=1;if(paint)Paint.draw(ctx,off,G.V().bg);
   if(trans){trans.t+=dt/.85;if(trans.t>=1)trans=null;else{const o=trans,R=Math.hypot(Math.max(o.x,G.w-o.x),Math.max(o.y,G.h-o.y))*E.io(o.t);ctx.save();ctx.beginPath();ctx.rect(0,0,G.w,G.h);ctx.arc(o.x,o.y,R,0,TAU,true);ctx.clip('evenodd');ctx.drawImage(snap,0,0,G.w,G.h);ctx.restore()}}
   for(const g of ghosts)if(g.p&&!g.idle&&!g.end){const a=g.p;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.35)';circ(ctx,a.x,a.y,20);ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke()}
@@ -89,7 +89,7 @@ function tick(dt){
 
 /* ---- 設定 ---- */
 let tt=0;function toast(a,b){if(G.quiet())b='';$('#toast b').textContent=a;$('#toast span').textContent=b||'';$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),b&&b.length>24?5200:3400)}
-const W=$('#worlds');W.innerHTML=[['auto','おまかせ','つぎつぎ変わる'],...ORDER.map(k=>[k,WORLDS[k].name,WORLDS[k].mood])].map(([k,n,m])=>`<button data-w="${k}">${k==='auto'?`<i class="mix">${['katachi','sumi','hikari','haeru'].map(t=>`<img src="thumb/${t}.webp" alt="">`).join('')}</i>`:`<img src="thumb/${k}.webp?v=2" alt="">`}<b>${n}</b><small>${m}</small></button>`).join('');
+const W=$('#worlds');W.innerHTML=[['auto','おまかせ','つぎつぎ変わる'],...ORDER.map(k=>[k,WORLDS[k].name,WORLDS[k].mood])].map(([k,n,m])=>`<button data-w="${k}">${k==='auto'?`<i class="mix">${['katachi','sumi','hikari','haeru'].map(t=>`<img src="thumb/${t}.webp" alt="">`).join('')}</i>`:`<img src="thumb/${k}.webp?v=4" alt="">`}<b>${n}</b><small>${m}</small></button>`).join('');
 $('#pals').innerHTML=Object.keys(PAL_NAMES).map(k=>`<button data-v="${k}"><i>${k==='auto'?'<u style="background:conic-gradient(#E5322D 0 20%,#FFC21A 0 40%,#17A673 0 60%,#1747C9 0 80%,#FF8FB8 0)"></u>':[PALETTES[k][0].bg,...PALETTES[k][0].c.slice(0,3)].map(c=>`<u style="background:${c}"></u>`).join('')}</i>${PAL_NAMES[k]}</button>`).join('');
 function theme(){document.body.classList.toggle('quiet',G.quiet())}
 const PRESET={quiet:{style:'water',amount:'few',world:'nijimi',pal:'auto',nori:'auto',back:false,bg:false,loop:'none',idle:false},lively:{style:'flat',amount:'mid',world:'auto',pal:'auto',nori:'auto',back:true,bg:true,loop:'few',idle:true}};
