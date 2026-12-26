@@ -1,8 +1,8 @@
 /* かたち：はっきりした図形が、さわるたびに違う振り付けで開く */
 WORLDS.katachi={name:'かたち',mood:'ポップ',inst:'pop',bpm:108,key:60,
  pal:PALETTES.vivid,
- init(){this.it=[];this.rest=[];this.rib=[];this.ch=[];for(let i=0;i<6;i++)this.settle(rnd(.12,.88)*G.w,rnd(.1,.85)*G.h,i,i)},
- settle(x,y,c,k){this.rest.push({x,y,vx:0,vy:0,hx:x,hy:y,c,k:k%7,a:pick([0,1,2,3])*Math.PI/2,ta:0,s:G.U*rnd(.07,.15),age:0,out:0});const live=this.rest.filter(r=>!r.out);if(live.length>15)live[0].out=.001},
+ init(){this.it=[];this.rest=[];this.rib=[];this.ch=[];for(let i=0;i<Math.round(6*G.amt());i++)this.settle(rnd(.12,.88)*G.w,rnd(.1,.85)*G.h,i,i)},
+ settle(x,y,c,k){this.rest.push({x,y,vx:0,vy:0,hx:x,hy:y,c,k:k%7,a:pick([0,1,2,3])*Math.PI/2,ta:0,s:G.U*rnd(.07,.15),age:0,out:0});const live=this.rest.filter(r=>!r.out);if(live.length>Math.round(15*G.amt()))live[0].out=.001},
  down(p){const k=G.nextS(12);this.it.push({x:p.x,y:p.y,k,c:G.nextC(),t:0,life:1.5,r:G.U*rnd(.26,.38),a:rnd(TAU),sd:Math.random()});this.push(p.x,p.y,1);
    if(this.it.length>18)this.it.shift()},
  push(x,y,q){for(const r of this.rest){const dx=r.x-x,dy=r.y-y,d=Math.hypot(dx,dy)+10,R=G.U*.8;if(d<R){const v=(1-d/R)*G.U*4*q;r.vx+=dx/d*v;r.vy+=dy/d*v}r.ta+=Math.PI/2}},

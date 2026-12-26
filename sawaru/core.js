@@ -19,13 +19,22 @@ const PALETTES={
   night:[V('#0B1026','#FFD166','#5CC8FF','#FF6B8B','#F4F1FF','#7C6BFF'),V('#1A0B2E','#FF9F68','#F56BD0','#6BE0FF','#FFF3D9','#8A5BFF'),V('#04211F','#7CF0B8','#FFE27A','#38BDF0','#F2FFF8','#FF8A6B'),V('#200A12','#FF7B54','#FFD56B','#FF4F81','#FFF1E6','#6FA8FF')],
   mono:[V('#FFFFFF','#111111','#8A8A8A','#111111','#C9C9C9','#444444'),V('#111111','#FFFFFF','#8A8A8A','#FFFFFF','#555555','#D5D5D5'),V('#D0D0D0','#111111','#FFFFFF','#6A6A6A','#111111','#FFFFFF'),V('#4A4A4A','#FFFFFF','#111111','#BBBBBB','#FFFFFF','#111111')]
 };
-const PAL_NAMES={auto:'おまかせ',vivid:'あざやか',soft:'やさしい',wa:'和の色',night:'夜の色',mono:'白黒'};
+Object.assign(PALETTES,{
+  suisai:[V('#F6F2E8','#6E97C4','#D9838F','#E3B25C','#7FAE96','#9C8CC0')],
+  umi:[V('#F2F4F1','#3F7FA8','#66B2B0','#8FA9D6','#2F5D7C','#B9CBA0')],
+  mori:[V('#F5F2E4','#6F9A5E','#B7B45A','#4F8175','#C08A55','#93B48B')],
+  yuyake:[V('#FAF0E4','#E58A63','#D46A7E','#EDB458','#8E78AE','#B5656B')],
+  yoru:[V('#1D2436','#8FB6E8','#E7A0B4','#F0CF8A','#96CDB4','#BBA8E0')],
+  sumiiro:[V('#F4F1EA','#3A3A40','#6D6D74','#2B3346','#8A8580','#55505A')]
+});
+const PAL_NAMES={auto:'おまかせ',umi:'うみ',mori:'もり',yuyake:'ゆうやけ',yoru:'よる',sumiiro:'すみ色',vivid:'あざやか',soft:'やさしい',wa:'和の色',mono:'白黒'};
 
 const G={
   w:0,h:0,dpr:1,U:390,t:0,beat:0,pulse:0,energy:0,safeB:84,
-  cfg:{world:'auto',pal:'auto',nori:'auto',size:'m',voice:'auto',sound:true,back:true,color:true,shape:true,bg:true,loop:'few',idle:true},
+  cfg:{mood:'quiet',style:'water',amount:'few',fade:true,world:'nijimi',pal:'auto',nori:'auto',size:'m',voice:'auto',sound:true,back:false,color:true,shape:true,bg:false,loop:'none',idle:false},
+  quiet(){return G.cfg.mood==='quiet'}, amt(){return{few:.5,mid:1,many:1.5}[G.cfg.amount]},
   world:null,vi:0,ci:0,si:0,floods:[],pointers:new Map(),
-  vars(){const p=G.cfg.pal;return p==='auto'?G.world.pal:PALETTES[p]},
+  vars(){const p=G.cfg.pal;return p!=='auto'?PALETTES[p]:G.quiet()?PALETTES.suisai:G.world.pal},
   V(){const a=G.vars();return a[mod(G.vi,a.length)]},
   C(i){const c=G.V().c;return c[mod(i,c.length)]},
   nextC(){return G.cfg.color?++G.ci:0},

@@ -7,7 +7,7 @@ WORLDS.kotoba={name:'ことば',mood:'にぎやか',inst:'voice',bpm:104,key:57,
  title(){ const wide=G.w>G.h*1.05,L=wide?['さわると、','おどる。']:['さわ','ると、','おどる。'],ad=ch=>'、。'.includes(ch)?.52:1,wd=s=>[...s].reduce((a,c)=>a+ad(c),0),n=Math.max(...L.map(wd)),s=Math.min(G.w*.93/n,G.h*.72/L.length);
   let k=0;L.forEach((ln,j)=>{let q=0;[...ln].forEach((ch,i)=>{this.add(ch,(G.w-s*n)/2+s*(q+ad(ch)/2),G.h*.44+(j-(L.length-1)/2)*s*1.0,s*.98,k%5===3?1:0,{act:'title',i:k++,life:1e9});q+=ad(ch)})}) },
  add(ch,x,y,s,c,o={}){const b={ch,x,y,hx:x,hy:y,s,c,vx:0,vy:0,a:0,va:0,age:0,act:null,i:0,n:1,sx:1,sy:1,out:0,hop:0,...o};this.b.push(b);
-  let alive=this.b.filter(q=>!q.out&&q.act!=='trail').length;if(alive>28)for(const q of this.b){if(alive<=28)break;if(!q.out&&q.act!=='trail'){q.out=.001;alive--}}return b},
+  let alive=this.b.filter(q=>!q.out&&q.act!=='trail').length;if(alive>Math.round(28*G.amt()))for(const q of this.b){if(alive<=Math.round(28*G.amt()))break;if(!q.out&&q.act!=='trail'){q.out=.001;alive--}}return b},
  free(){for(const b of this.b)if(b.act==='title'){b.act=null;b.vx=0;b.vy=0}},
  down(p){
   this.free();for(const b of this.b){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy)+1,R=G.U*.75;if(d<R&&!b.act){const q=(1-d/R)*G.U*3.2;b.vx+=dx/d*q;b.vy+=dy/d*q-G.U*.5;b.va+=rnd(-7,7)}}
@@ -27,7 +27,7 @@ WORLDS.kotoba={name:'ことば',mood:'にぎやか',inst:'voice',bpm:104,key:57,
     for(const q of this.b)if(!q.act&&!q.out){const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)+30;q.vx+=dx/d*G.U*3;q.vy+=dy/d*G.U*2-G.U*3;q.va+=rnd(-12,12)} } },
  update(dt){
   const B=this.b,g=G.U*5.4,floor=G.h-8;
-  if(Math.floor(G.beat)!==this.lastBeat){this.lastBeat=Math.floor(G.beat);const r=B.filter(b=>!b.act&&!b.out&&Math.abs(b.vy)<40);for(let i=0;i<2&&r.length;i++){const b=pick(r);b.vy-=G.U*rnd(1,1.7);b.va+=rnd(-3,3);b.hop=.3}}
+  if(!G.quiet()&&Math.floor(G.beat)!==this.lastBeat){this.lastBeat=Math.floor(G.beat);const r=B.filter(b=>!b.act&&!b.out&&Math.abs(b.vy)<40);for(let i=0;i<2&&r.length;i++){const b=pick(r);b.vy-=G.U*rnd(1,1.7);b.va+=rnd(-3,3);b.hop=.3}}
   for(const b of B){
    b.age+=dt;b.sx+=(1-b.sx)*Math.min(1,dt*12);b.sy+=(1-b.sy)*Math.min(1,dt*12);if(b.out)b.out+=dt*3;
    if(b.act==='title'){const k=G.t*2.2-b.i*.55,j=Math.max(0,Math.sin(k))**3;b.y=b.hy-j*b.s*.13;b.sy=1+j*.1-Math.max(0,Math.sin(k-1.2))**8*.16;b.sx=2-b.sy;b.a=Math.sin(k)*.035;continue}

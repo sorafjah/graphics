@@ -3,13 +3,13 @@
 @font-face{font-family:BIZ;src:url(font/biz-700.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--ink:#17151A;--paper:#fff;--line:#D4D2D8;--sub:#5C5964;--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#E8331F;font-family:BIZ,"Hiragino Sans",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#F6F2E8;font-family:BIZ,"Hiragino Sans",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .3s}.ready #cv{opacity:1}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #2F7BFF;outline-offset:2px}
-#hint{position:fixed;left:0;right:0;bottom:calc(9vh + var(--b));margin:0;text-align:center;color:#FFF6E8;font-weight:700;font-size:17px;line-height:1.7;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(9vh + var(--b));margin:0;text-align:center;color:#8A857A;font-weight:400;font-size:15px;line-height:1.7;pointer-events:none}
 #ui{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--b));display:flex;justify-content:space-between;pointer-events:none;transition:opacity .25s,transform .25s}
 #ui button{pointer-events:auto;display:flex;align-items:center;gap:7px;height:48px;padding:0 17px;border-radius:24px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}
 #ui svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -48,3 +48,13 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin:0;font
 @keyframes side{from{transform:translateX(100%)}}
 @media(max-height:480px){#sheet{height:100%}#hint{bottom:3vh;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#sheet{animation:none}#toast{transition:none}}
+.quiet #ui button{background:rgba(255,253,248,.72);color:#55525C;box-shadow:0 0 0 1px rgba(60,55,70,.14);font-weight:400;font-size:14px;height:44px}
+.quiet #toast{background:rgba(255,253,248,.85);color:#55525C;padding:7px 16px}.quiet #toast b{font:400 14px/1.5 BIZ,sans-serif}
+.quiet{--ink:#55525C;--paper:#FBF8F1;--line:#E2DDD2;--sub:#77727F}
+.quiet #sheet h2{font:700 17px BIZ,sans-serif}
+.quiet .seg{border:1px solid var(--line)}.quiet .seg button{font-weight:400}.quiet .seg button+button{border-left:1px solid var(--line)}
+.quiet .seg [aria-pressed=true],.quiet .chips [aria-pressed=true]{background:#DCE6EE;color:#33465A;border-color:#DCE6EE;font-weight:700}
+.quiet .chips button,.quiet #pals button,.quiet .acts button{border-width:1px;font-weight:400}.quiet #pals [aria-pressed=true]{border-color:#7C98B3;box-shadow:inset 0 0 0 1px #7C98B3}
+.quiet .sw{font-weight:400}.quiet .sw i{background:#CFCBC2}.quiet .sw[aria-pressed=true] i{background:#7C98B3}
+.quiet #worlds [aria-pressed=true]>:first-child{box-shadow:0 0 0 2px #FBF8F1,0 0 0 4px #7C98B3}
+.quiet #worlds .now b::after{color:#C9808A}

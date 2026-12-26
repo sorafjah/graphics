@@ -1,7 +1,7 @@
 /* ひかり：3000の粒。さわると散り、ほうっておくと次の形に集まる */
 WORLDS.hikari={name:'ひかり',mood:'うっとり',inst:'glass',rest:13,bpm:80,key:52,
  pal:PALETTES.night,
- init(){const N=this.N=G.low?1700:Math.min(3400,Math.round(G.w*G.h/110));this.x=new Float32Array(N);this.y=new Float32Array(N);this.vx=new Float32Array(N);this.vy=new Float32Array(N);this.c=new Uint8Array(N);this.f=0;this.calm=2;this.w=[];this.first=1;
+ init(){const N=this.N=Math.round((G.low?1700:Math.min(3400,Math.round(G.w*G.h/110)))*Math.min(1.2,G.amt()));this.x=new Float32Array(N);this.y=new Float32Array(N);this.vx=new Float32Array(N);this.vy=new Float32Array(N);this.c=new Uint8Array(N);this.f=0;this.calm=2;this.w=[];this.first=1;
   for(let i=0;i<N;i++){this.x[i]=rnd(G.w);this.y[i]=rnd(G.h);this.c[i]=i/N*5|0}},
  /* 形ごとの目的地 */
  goal(i){const N=this.N,u=i/N,m=Math.min(G.w,G.h*.8)*.41,T=G.t*.25;let x,y;switch(this.f%6){

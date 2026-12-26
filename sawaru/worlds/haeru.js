@@ -1,11 +1,11 @@
 /* はえる：指のあとから草花が育つ。切り紙のような平らな形 */
 WORLDS.haeru={name:'はえる',mood:'のどか',inst:'mallet',bpm:84,key:60,
  pal:[V('#123B34','#FF7F66','#FFD27A','#7CC49A','#FDF3E0','#F7A6C1'),V('#BFE3EA','#E4513D','#FFFFFF','#1F6B55','#F7B32B','#23405E'),V('#F6B08B','#A3243B','#FFF1DC','#24594A','#FFD95A','#5B2A54'),V('#23264F','#F58FB2','#FFE08A','#5FB4A2','#FFFFFF','#8FA8FF')],
- init(){this.pl=[];this.bits=[];this.wind=0;this.sun={x:G.w*.72,y:G.h*.24,r:G.U*.17,tr:G.U*.17};for(let i=0;i<9;i++)this.sprout(G.w*(.08+.105*i+rnd(-.02,.02)),G.h*(.42+.36*Math.abs(Math.sin(i*2.1+.4))),i,i*.07)},
+ init(){this.pl=[];this.bits=[];this.wind=0;this.sun={x:G.w*.72,y:G.h*.24,r:G.U*.17,tr:G.U*.17};for(let i=0;i<Math.round(9*G.amt());i++)this.sprout(G.w*(.08+.105*i+rnd(-.02,.02)),G.h*(.42+.36*Math.abs(Math.sin(i*2.1+.4))),i,i*.07)},
  leafC(){return 2},
  col(i){const m=[0,1,3,4];return m[mod(i,4)]},
  sprout(x,y,k,delay=0,c){const by=G.h+10,bx=x+rnd(-.12,.12)*G.w,n=Math.max(2,Math.min(9,Math.round((by-y)/(G.U*.13))));this.add({type:'stem',x,y,bx,by,k:k%9,c:this.col(c??k),t:-delay,s:G.U*rnd(.085,.13),n,ph:rnd(TAU),lk:irnd(3),out:0,bop:0})},
- add(p){this.pl.push(p);const l=this.pl.filter(q=>!q.out);if(l.length>20){l[0].out=.001;this.petals(l[0])}},
+ add(p){this.pl.push(p);const l=this.pl.filter(q=>!q.out);if(l.length>Math.round(20*G.amt())){l[0].out=.001;this.petals(l[0])}},
  petals(p,n=8){const e=this.tip(p);for(let i=0;i<n;i++)this.bits.push({x:e[0],y:e[1],vx:rnd(-1,1)*G.U*.5,vy:-rnd(.1,.7)*G.U*.6,a:rnd(TAU),va:rnd(-4,4),c:p.c,t:0,s:p.s*.3,k:irnd(2)});if(this.bits.length>220)this.bits.splice(0,this.bits.length-220)},
  tip(p){if(p.type==='vine'){const e=p.pts[p.pts.length-1];return[e.x,e.y]}const w=this.sw(p);return[p.x+w,p.y+Math.abs(w)*.1]},
  sw(p){return(Math.sin(G.t*1.1+p.ph)*.035+this.wind*.22*Math.sin(G.t*7+p.ph)*.4+this.wind*.12)*(G.h-p.y)*.35+p.bop*Math.sin(G.t*16)*G.U*.05},

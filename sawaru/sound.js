@@ -10,7 +10,7 @@ const S=(()=>{
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     ac=new AC({latencyHint:'interactive'});
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;
-    master=ac.createGain();master.gain.value=G.cfg.sound?.85:0;master.connect(comp);comp.connect(ac.destination);
+    master=ac.createGain();master.gain.value=level();master.connect(comp);comp.connect(ac.destination);
     const conv=ac.createConvolver(),n=Math.floor(ac.sampleRate*2.2),b=ac.createBuffer(2,n,ac.sampleRate);
     for(let k=0;k<2;k++){const d=b.getChannelData(k);let l=0;for(let i=0;i<n;i++){const q=i/n;l+=((Math.random()*2-1)-l)*(.75-.6*q);d[i]=l*Math.pow(1-q,3.2)}}
     conv.buffer=b;wet=ac.createGain();wet.gain.value=.5;wet.connect(conv);conv.connect(master);
@@ -19,6 +19,7 @@ const S=(()=>{
     const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;ns.connect(whoosh);whoosh.connect(wg);wg.connect(master);wg.connect(wet);ns.start();
     t0=ac.currentTime;b0=G.beat;nextStep=Math.ceil(b0*4);timer=setInterval(seq,30);
   }
+  const level=()=>G.cfg.sound?(G.quiet()?.34:.85):0;
   const resume=()=>{init();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};
   const running=()=>ac&&ac.state==='running';
   function clock(){return running()?b0+(ac.currentTime-t0)*bpm/60:null}
@@ -63,12 +64,12 @@ const S=(()=>{
     INST[nm](degMidi(d)+(o.oct||0)*12,ac.currentTime+.002+(o.delay||0),(o.vel===undefined?.5:o.vel),x/G.w*2-1);
   }
   let swell=null;
-  function swellOn(x,y){ if(!ac||!G.cfg.sound||swell)return;const t=ac.currentTime,g=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(200,t);l.frequency.exponentialRampToValueAtTime(3200,t+3);
+  function swellOn(x,y){ if(!ac||!G.cfg.sound||swell||G.quiet())return;const t=ac.currentTime,g=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(200,t);l.frequency.exponentialRampToValueAtTime(3200,t+3);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+1.6);l.connect(g);g.connect(master);g.connect(wet);
     const m=degMidi(Math.round((1-y/G.h)*5)),os=[0,7,12.06].map(k=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f(m+k-12),t);o.frequency.exponentialRampToValueAtTime(f(m+k),t+3.2);o.connect(l);o.start(t);return o});swell={g,os} }
   function swellOff(power,x,y){ if(!ac||!swell)return;const t=ac.currentTime,s=swell;swell=null;s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,.05);s.os.forEach(o=>o.stop(t+.4));
     if(power>0&&G.cfg.sound){const o=out(.9,0,.3,t);osc('sine',150,t,.7,.9,o,.003,38);nz(t,.5,.35,500,.4,o,'lowpass');for(let i=0;i<6;i++)note(x,y,{deg:3+i*2,delay:.05+i*.055,vel:.32})} }
-  const wind=(sp)=>{ if(!ac)return;const t=ac.currentTime,v=clamp(sp/1900);wg.gain.setTargetAtTime(G.cfg.sound?v*.11:0,t,.05);whoosh.frequency.setTargetAtTime(350+v*2200,t,.06) };
+  const wind=(sp)=>{ if(!ac)return;const t=ac.currentTime,v=clamp(sp/1900);wg.gain.setTargetAtTime(G.cfg.sound&&!G.quiet()?v*.11:0,t,.05);whoosh.frequency.setTargetAtTime(350+v*2200,t,.06) };
   function seq(){
     if(!running())return; const now=clock(); if(nextStep<now*4-2||nextStep>now*4+6)nextStep=Math.ceil(now*4);
     while(nextStep<now*4+.6){ const t=t0+(nextStep/4-b0)*60/bpm; if(t>=ac.currentTime-.01)step(nextStep,Math.max(t,ac.currentTime));nextStep++ }
@@ -85,5 +86,5 @@ const S=(()=>{
     if(e>.6&&(s===4||s===12)){nz(t,.13,.09,1900,.9,master);nz(t,.13,.05,1900,.9,wet)}
     if(e>.8&&s%2===1)nz(t,.03,.022,9500,1,master,'highpass');
   }
-  return {resume,sync,note,swellOn,swellOff,wind,clock,tempo,running,mute(){if(ac)master.gain.setTargetAtTime(G.cfg.sound?.85:0,ac.currentTime,.03)},suspend(){if(ac)ac.suspend()},bpm:()=>bpm};
+  return {resume,sync,note,swellOn,swellOff,wind,clock,tempo,running,mute(){if(ac)master.gain.setTargetAtTime(level(),ac.currentTime,.03)},suspend(){if(ac)ac.suspend()},bpm:()=>bpm};
 })();

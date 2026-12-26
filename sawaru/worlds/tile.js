@@ -1,7 +1,7 @@
 /* タイル：一枚さわると、波になって全体の柄が変わる */
 WORLDS.tile={name:'タイル',mood:'きっちり',inst:'wood',bpm:100,key:62,
  pal:[V('#F7F4EC','#1D4E9E','#F08A24','#F7F4EC','#8FC1E3','#10294F'),V('#10294F','#F7F4EC','#F08A24','#5B9BD5','#F2C14E','#D6483B'),V('#F2C14E','#A82A2A','#FFF7E3','#1E6F6A','#F2C14E','#5A1A1A'),V('#1E6F6A','#F7F4EC','#F2A65A','#F2C14E','#0F3B39','#E4572E')],
- init(){const s=Math.ceil(G.w/Math.max(4,Math.round(G.w/(G.U*.19))));this.s=s;this.nx=Math.ceil(G.w/s);this.ny=Math.ceil(G.h/s);this.oy=Math.round((G.h-this.ny*s)/2);this.waves=[];this.k0=0;this.T=[];for(let j=0;j<this.ny;j++)for(let i=0;i<this.nx;i++){const a=(i+j)%2;this.T.push({i,j,x:(i+.5)*s,y:this.oy+(j+.5)*s,k:0,c:0,a,ta:a,f:1,nk:0,nc:0,sw:1,p:0,pt:0})}this.lb=0},
+ init(){const s=Math.ceil(G.w/Math.max(4,Math.round(G.w/(G.U*(.19/Math.sqrt(G.amt()))))));this.s=s;this.nx=Math.ceil(G.w/s);this.ny=Math.ceil(G.h/s);this.oy=Math.round((G.h-this.ny*s)/2);this.waves=[];this.k0=0;this.T=[];for(let j=0;j<this.ny;j++)for(let i=0;i<this.nx;i++){const a=(i+j)%2;this.T.push({i,j,x:(i+.5)*s,y:this.oy+(j+.5)*s,k:0,c:0,a,ta:a,f:1,nk:0,nc:0,sw:1,p:0,pt:0})}this.lb=0},
  at(x,y){const i=Math.floor(x/this.s),j=Math.floor((y-this.oy)/this.s);return i<0||j<0||i>=this.nx||j>=this.ny?null:this.T[j*this.nx+i]},
  flip(t,k,c,n=1){t.nk=k;t.nc=c;t.a=t.ta;t.ta+=n;t.f=0;t.sw=0},
  wave(x,y,k,c,n,sp=1){this.waves.push({x,y,r:0,k,c,n,sp,hit:new Set()})},
@@ -12,7 +12,7 @@ WORLDS.tile={name:'タイル',mood:'きっちり',inst:'wood',bpm:100,key:62,
  update(dt){const s=this.s;for(const w of this.waves){w.r+=dt*G.U*2.3*w.sp;for(const t of this.T){if(w.hit.has(t))continue;if(Math.hypot(t.x-w.x,t.y-w.y)<=w.r){w.hit.add(t);this.flip(t,w.k,w.c,w.n);t.big=clamp(1-w.r/(G.U*2))}}}
   this.waves=this.waves.filter(w=>w.hit.size<this.T.length);const p=this.press;
   for(const t of this.T){if(t.f<1){t.f=Math.min(1,t.f+dt*2.1);if(!t.sw&&t.f>.32){t.k=t.nk;t.c=t.nc;t.sw=1}}t.pt=p?Math.max(0,1-Math.hypot(t.x-p.x,t.y-p.y)/(G.U*(.35+.7*p.charge))):0;t.p+=(t.pt-t.p)*Math.min(1,dt*10)}
-  if(Math.floor(G.beat)!==this.lb){this.lb=Math.floor(G.beat);for(let i=0;i<2;i++){const t=pick(this.T);if(t.f>=1){t.a=t.ta;t.ta++;t.f=0;t.sw=1}}}},
+  if(!G.quiet()&&Math.floor(G.beat)!==this.lb){this.lb=Math.floor(G.beat);for(let i=0;i<2;i++){const t=pick(this.T);if(t.f>=1){t.a=t.ta;t.ta++;t.f=0;t.sw=1}}}},
  motif(c,k,s,A,B,D){const h=s/2;c.fillStyle=A;c.strokeStyle=A;switch(k){
   case 0:c.lineWidth=s*.3;c.beginPath();c.arc(-h,-h,h,0,Math.PI/2);c.stroke();c.beginPath();c.arc(h,h,h,Math.PI,Math.PI*1.5);c.stroke();break;
   case 1:c.beginPath();c.moveTo(-h,-h);c.arc(-h,-h,s,0,Math.PI/2);c.fill();c.fillStyle=B;c.beginPath();c.moveTo(-h,-h);c.arc(-h,-h,s*.62,0,Math.PI/2);c.fill();c.fillStyle=D;c.beginPath();c.moveTo(-h,-h);c.arc(-h,-h,s*.28,0,Math.PI/2);c.fill();break;

@@ -3,9 +3,9 @@ WORLDS.sumi={name:'すみながし',mood:'しずか',inst:'water',rest:4,bpm:72,
  pal:[V('#F2EFE6','#17233B','#C73A2B','#E3A72F','#3C7A86','#17233B'),V('#14213A','#F2EFE6','#E2614B','#E8B64A','#6FB3BF','#F2EFE6'),V('#C73A2B','#F7EBDD','#1B1518','#F0B63E','#F2A08C','#F7EBDD'),V('#DCE8E4','#1E4F57','#E07A5F','#F2CC8F','#3D405B','#81B29A')],
  init(){this.p=[];this.src=[];this.fr=0;const m=Math.min(G.w,G.h);
    const D=(x,y,r,c)=>{this.src.push({x,y,A:r*r,done:0,c,dur:.001,t:0})};
-   const pts=[[.3,.25],[.75,.6],[.35,.8],[.8,.15]];for(let k=0;k<4;k++)pts.forEach(([x,y],i)=>D(x*G.w,y*G.h,m*(.2+.03*i),k%2?-1:i+(k>>1)));
+   const pts=[[.3,.25],[.75,.6],[.35,.8],[.8,.15]];for(let k=0;k<(G.quiet()?1:4);k++)pts.forEach(([x,y],i)=>D(x*G.w,y*G.h,m*(.2+.03*i),k%2?-1:i+(k>>1)));
    for(let i=0;i<3;i++)this.update(.02,1);
-   for(let i=0;i<5;i++){const y=G.h*(i+.5)/5,d=i%2?1:-1;for(let s=0;s<26;s++){this.smudge(G.w*(d>0?s/26:1-s/26),y+Math.sin(s*.4)*G.h*.03,d*G.w/26*.8,Math.cos(s*.4)*9,m*.17);if(s%3===0)this.refine()}}
+   for(let i=0;i<(G.quiet()?2:5);i++){const y=G.h*(i+.5)/5,d=i%2?1:-1;for(let s=0;s<26;s++){this.smudge(G.w*(d>0?s/26:1-s/26),y+Math.sin(s*.4)*G.h*.03,d*G.w/26*.8,Math.cos(s*.4)*9,m*.17);if(s%3===0)this.refine()}}
    this.refine() },
  poly(x,y,c){const a=[],n=72;for(let i=0;i<n;i++)a.push(x+Math.cos(i/n*TAU)*.6,y+Math.sin(i/n*TAU)*.6);const o={a,c,out:0,bg:c<0};this.p.push(o);const live=this.p.filter(q=>!q.out);if(live.length>64)live[0].out=.001;return o},
  drop(x,y,r,c,delay=0,dur=.9){this.src.push({x,y,A:r*r,done:0,c,t:-delay,dur})},

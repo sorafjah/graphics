@@ -1,7 +1,7 @@
 /* げん：張った弦の上を玉がはねて、落ちる道すじがそのまま曲になる */
 WORLDS.gen={name:'げん',mood:'音あそび',inst:'string',bpm:92,key:57,
  pal:[V('#8FD3F4','#12275A','#F0442E','#FFFFFF','#FFC83A','#12275A'),V('#12275A','#8FD3F4','#FFC83A','#FF6F5E','#FFFFFF','#8FD3F4'),V('#FFC83A','#7A1F3D','#FFFFFF','#0F7F86','#F0442E','#7A1F3D'),V('#0F7F86','#FFE9C7','#FFC83A','#FF8A6B','#FFFFFF','#FFE9C7')],
- init(){const wide=G.w>G.h,n=wide?6:8;this.s=[];this.balls=[];this.fx=[];this.n=n;
+ init(){const wide=G.w>G.h,n=Math.max(4,Math.round((wide?6:8)*Math.min(1.15,.45+G.amt()*.55)));this.s=[];this.balls=[];this.fx=[];this.n=n;
   for(let i=0;i<n;i++){const y=G.h*(.13+.7*i/(n-1)),L=i%2===0,a=L?[G.w*.05,y]:[G.w*.24,y+G.h*(wide?.075:.05)],b=L?[G.w*.76,y+G.h*(wide?.075:.05)]:[G.w*.95,y];const N=40,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
    this.s.push({a,b,l,ux:dx/l,uy:dy/l,nx:dy/l,ny:-dx/l,d:new Float32Array(N+1),v:new Float32Array(N+1),N,c:i,glow:0,i,w:lerp(13,5,1-i/(n-1)),grab:null})}},
  deg(s,t){return (this.n-1-s.i)*2-2+Math.floor(t*3)},
