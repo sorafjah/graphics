@@ -2,7 +2,7 @@
 WORLDS.puni={name:'ぷに',mood:'かわいい',inst:'voice',bpm:96,key:62,
  pal:[V('#FFE4EC','#FF6F8E','#FFC94A','#6CC7E8','#FF9F6B','#A78BE8'),V('#CDEFE4','#2FB38F','#FFD25E','#FF8A7A','#5FB7F0','#F29AC4'),V('#3A2A6B','#FF7FB0','#FFD25E','#63D8D0','#B394FF','#FF9A62'),V('#FFD874','#F2573F','#FFFFFF','#3FA9D8','#F78FB3','#5CC08A')],
  MAX:26,
- gl(){ if(this.g!==undefined)return this.g;const cv=document.createElement('canvas'),g=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)return this.g=null;
+ gl(){ if(this.g!==undefined)return this.g;if((this.lost||0)>2)return this.g=null;const cv=document.createElement('canvas'),g=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g||g.isContextLost())return this.g=null;
   const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',fs=`precision highp float;const int N=26;uniform vec4 B[N];uniform vec3 C[N];uniform vec2 R;uniform vec3 bg,bg2;uniform vec3 F;uniform float px;uniform float K;
   void main(){vec2 q=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)*px;float f=0.,s=0.,w=0.;vec2 g=vec2(0.);vec3 c=vec3(0.);vec2 so=vec2(-.03,-.085)*K;
    for(int i=0;i<N;i++){float r=B[i].z;if(r<=0.)continue;vec2 d=q-B[i].xy;float r2=r*r,l=dot(d,d)+r2*.12;float v=r2/l;v=v*v;f+=v;g-=4.*v*d/l;float cw=v*v+1e-5;c+=C[i]*cw;w+=cw;vec2 e=d+so;float u=r2/(dot(e,e)+r2*.12);s+=u*u;}
@@ -15,7 +15,7 @@ WORLDS.puni={name:'ぷに',mood:'かわいい',inst:'voice',bpm:96,key:62,
    gl_FragColor=vec4(mix(base,col,a),1.);}`;
   const mk=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o},P=g.createProgram();g.attachShader(P,mk(g.VERTEX_SHADER,vs));g.attachShader(P,mk(g.FRAGMENT_SHADER,fs));g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))return this.g=null;g.useProgram(P);
   g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'p');g.vertexAttribPointer(g.getAttribLocation(P,'p'),2,g.FLOAT,false,0,0);
-  const u={};['B','C','R','bg','bg2','F','px','K'].forEach(k=>u[k]=g.getUniformLocation(P,k));cv.addEventListener('webglcontextlost',()=>{this.g=undefined});return this.g={cv,g,u}},
+  const u={};['B','C','R','bg','bg2','F','px','K'].forEach(k=>u[k]=g.getUniformLocation(P,k));cv.addEventListener('webglcontextlost',()=>{this.g=undefined;this.lost=(this.lost||0)+1});return this.g={cv,g,u}},
  init(){this.b=[];for(let i=0;i<Math.round(9*G.amt());i++)this.add(G.w*rnd(.2,.8),G.h*rnd(.2,.75),G.U*rnd(.07,.14),i)},
  add(x,y,r,c,vx=0,vy=0){if(this.b.length>=Math.min(this.MAX,Math.round(26*G.amt()))){const o=this.b.reduce((a,b)=>b.r<a.r&&!b.out?b:a,this.b[0]);this.b.splice(this.b.indexOf(o),1)}const q={x,y,r:0,tr:r,c,col:rgb(G.C(c)),vx,vy,bl:rnd(1,5),sq:0,wow:0,eye:irnd(3)};this.b.push(q);return q},
  down(p){let h=null;for(const b of this.b)if(Math.hypot(b.x-p.x,b.y-p.y)<b.r*1.05&&(!h||b.r>h.r))h=b;p.d.h=h;

@@ -1,7 +1,7 @@
 /* 色えんぴつと油絵。もとの絵に模様をかぶせるのではなく、
    もとの絵の色を見ながら、線や筆を一本ずつ紙に置いて描く。
    一本の長さは「同じ色が続くところまで」。だから形のふちは、線の端でできる */
-const Strokes={k:null,off:false,
+const Strokes={k:null,off:false,lv:0,
  init(){
   const k=this.k=glkit();if(!k)return;const{g,prog,tex}=k;
   if(!g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS)){this.off=true;return}
@@ -87,23 +87,31 @@ const Strokes={k:null,off:false,
    float l=dx*.6-dy*.8;m*=1.+clamp(l,-.35,.35)*.42;m+=pow(max(0.,l),2.)*.22;gl_FragColor=vec4(m,1.);}`);
   this.src=tex();this.ft=tex();this.fb=g.createFramebuffer();
   this.quad=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,this.quad);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
-  this.sets={};this.key='';k.cv.addEventListener('webglcontextlost',()=>{this.k=null});
+  this.sets={};this.key='';
+  this.idx=g.createBuffer();const I=new Uint16Array(16383*6);for(let i=0;i<16383;i++)I.set([0,1,2,2,1,3].map(v=>v+i*4),i*6);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,this.idx);g.bufferData(g.ELEMENT_ARRAY_BUFFER,I,g.STATIC_DRAW);
  },
  /* 線を置く場所。少しずつずらし、順番もまぜる */
  seeds(sp){const{g}=this.k,P=[];for(let y=-sp/2;y<G.h+sp;y+=sp)for(let x=-sp/2;x<G.w+sp;x+=sp)P.push([x+rnd(-.6,.6)*sp,y+rnd(-.6,.6)*sp]);
   for(let i=P.length-1;i>0;i--){const j=irnd(i+1);[P[i],P[j]]=[P[j],P[i]]}
-  const F=new Float32Array(P.length*48);let n=0;for(const[x,y]of P){const r=[rnd(),rnd(),rnd(),rnd()];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]]){F[n++]=a;F[n++]=b;F[n++]=x;F[n++]=y;for(const v of r)F[n++]=v}}
+  if(P.length>16383)P.length=16383;
+  const F=new Float32Array(P.length*32);let n=0;for(const[x,y]of P){const r=[rnd(),rnd(),rnd(),rnd()];for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){F[n++]=a;F[n++]=b;F[n++]=x;F[n++]=y;for(const v of r)F[n++]=v}}
   const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,F,g.STATIC_DRAW);return{b,n:P.length*6}},
  pass(p,set,layer,bg){const{g}=this.k,u=p.u;g.uniform1f(u.layer,layer);g.bindBuffer(g.ARRAY_BUFFER,set.b);
-  for(const[n,s,o]of[['a',2,0],['o',2,8],['r',4,16]]){const l=p.loc[n];g.enableVertexAttribArray(l);g.vertexAttribPointer(l,s,g.FLOAT,false,32,o)}g.drawArrays(g.TRIANGLES,0,set.n)},
- draw(dst,src,bg){
-  if(!this.k||this.k.g.isContextLost())this.init();if(!this.k||this.off)return false;
-  const{g,cv}=this.k,oil=G.cfg.style==='oil',U=clamp(Math.min(G.w,G.h)/390,.95,1.7),s=Math.min(G.dpr,G.low?1.1:oil?1.6:2),W=Math.round(G.w*s),H=Math.round(G.h*s),key=[W,H,oil].join();
+  for(const[n,s,o]of[['a',2,0],['o',2,8],['r',4,16]]){const l=p.loc[n];g.enableVertexAttribArray(l);g.vertexAttribPointer(l,s,g.FLOAT,false,32,o)}g.drawElements(g.TRIANGLES,set.n,g.UNSIGNED_SHORT,0)},
+ /* 使わない画風のぶんは返す */
+ free(){if(this.k){glfree(this.k);this.k=null}},
+ draw(dst,src,bg,still){
+  if(this.k&&this.k.g.isContextLost()){this.k=null;this.lost=(this.lost||0)+1;this.lv=2}
+  if(!this.k&&(this.lost||0)<3)this.init();if(!this.k||this.off)return false;
+  const{g,cv}=this.k,oil=G.cfg.style==='oil',U=clamp(Math.min(G.w,G.h)/390,.95,1.7),lv=this.lv,s=Math.min(devicePixelRatio||1,(oil?[1.5,1.2,1]:[1.75,1.35,1])[lv]),W=Math.round(G.w*s),H=Math.round(G.h*s),key=[W,H,oil,lv].join();
   /* 手描きアニメのように、1秒に24こまで描く。軽くもなる */
-  const now=performance.now();if(this.key===key&&now-(this.last||0)<38){dst.drawImage(cv,0,0,G.w,G.h);return true}this.last=now;
+  const now=performance.now(),calm=!G.pointers.size&&now-(this.touch||0)>4000;if(G.pointers.size)this.touch=now;
+  /* 絵が止まっていれば、描き直さない */
+  if(still&&this.key===key&&this.sk===still&&!G.pointers.size){dst.drawImage(cv,0,0,G.w,G.h);return true}
+  if(this.key===key&&now-(this.last||0)<([38,48,62][lv])*(calm?2.4:1)){dst.drawImage(cv,0,0,G.w,G.h);return true}this.last=now;this.sk=still;
   for(const p of[this.pen,this.oil])if(!p.loc)p.loc={a:g.getAttribLocation(p.P,'a'),o:g.getAttribLocation(p.P,'o'),r:g.getAttribLocation(p.P,'r')};
-  if(this.key!==key){this.key=key;cv.width=W;cv.height=H;for(const q of this.sets.l||[])g.deleteBuffer(q.b);const lo=G.low?1.25:1;
-   this.sets.l=(oil?[13,8.5,3.9]:[5.6,7.5,4.6]).map(v=>this.seeds(v*U*lo));
+  if(this.key!==key){this.key=key;cv.width=W;cv.height=H;for(const q of this.sets.l||[])g.deleteBuffer(q.b);const lo=[1,1.22,1.5][lv];
+   this.sets.l=(oil?[13,9,4.6]:[5.8,8,5]).map(v=>this.seeds(v*U*lo));
    if(oil){g.bindTexture(g.TEXTURE_2D,this.ft);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,W,H,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,this.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.ft,0)}}
   g.bindTexture(g.TEXTURE_2D,this.src);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);
   g.bindFramebuffer(g.FRAMEBUFFER,oil?this.fb:null);g.viewport(0,0,W,H);const b=rgb(bg),p=oil?this.oil:this.pen,u=p.u,mul=lum(bg)>.8;

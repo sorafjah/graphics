@@ -7,7 +7,7 @@ const LS='sawaru-2',DEF={...G.cfg};
 try{Object.assign(G.cfg,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 if(!WORLDS[G.cfg.world])G.cfg.world='auto';if(!PAL_NAMES[G.cfg.pal])G.cfg.pal='auto';
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(G.cfg))}catch(e){}};
-let cur='kotoba',wAge=0,last=0,trans=null,loops=[],ghosts=[],idleT=0,nextIdle=0,wasRun=false,slowN=0,frames=0,gid=-1;
+let cur='kotoba',wAge=0,last=0,trans=null,loops=[],ghosts=[],idleT=0,nextIdle=0,wasRun=false,slowN=0,frames=0,errN=0,ema=.0167,lvT=0,gid=-1;
 G.look={x:0,y:0};G.started=false;G.world=WORLDS.kotoba;
 
 const mv=()=>({auto:G.quiet()?.55:1,slow:.6,mid:1,fast:1.5})[G.cfg.nori],bpm=()=>({auto:G.world.bpm,slow:70,mid:96,fast:130})[G.cfg.nori];
@@ -16,7 +16,7 @@ function size(){
   G.w=w;G.h=h;G.dpr=Math.min(devicePixelRatio||1,G.low?1.25:2);setU();resizeCanvas();G.look={x:w/2,y:h/2};
   G.world.init();if(cur==='kotoba'&&!G.started)G.world.title();
 }
-function resizeCanvas(){cv.width=off.width=Math.round(G.w*G.dpr);cv.height=off.height=Math.round(G.h*G.dpr)}
+function resizeCanvas(){cv.width=Math.round(G.w*G.dpr);cv.height=Math.round(G.h*G.dpr)}
 function setU(){G.U=clamp(Math.min(G.w,G.h),300,760)*({s:.7,m:1,l:1.4})[G.cfg.size]}
 function go(k,x=G.w/2,y=G.h/2,quiet){
   if(!WORLDS[k])return;snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);trans={x,y,t:0};
@@ -70,7 +70,9 @@ function stepGhosts(dt){
   ghosts=ghosts.filter(g=>!g.end);
 }
 function frame(now){
-  if(!G.manual)requestAnimationFrame(frame);const raw=last?(now-last)/1000:1/60;last=now;tick(clamp(raw,.001,1/30));
+  if(!G.manual)requestAnimationFrame(frame);const raw=last?(now-last)/1000:1/60;last=now;try{tick(clamp(raw,.001,1/30));errN=0}catch(e){console.error(e);trans=null;G.pointers.clear();ghosts=[];if(++errN<4)try{G.world.init()}catch(_){}else if(errN===4){G.cfg.style='flat';if(cur==='nijimi')go('katachi');mark()}}
+  /* コマの間隔がのびてきたら、線の数と細かさを一段ずつ下げる */
+  if(raw<.25){ema+=(raw-ema)*.03;if(ema>.024&&now-lvT>2500&&Strokes.k&&Strokes.lv<2){Strokes.lv++;lvT=now;ema=.0167}}
   if(++frames>90&&!G.low&&raw<.25){slowN=raw>.027?slowN+1:Math.max(0,slowN-1);if(slowN>80){G.low=true;G.dpr=Math.min(devicePixelRatio||1,1.25);resizeCanvas();trans=null;if(cur==='nijimi')G.world.init()}}
 }
 function tick(dt){
@@ -81,9 +83,12 @@ function tick(dt){
   if(G.started&&G.cfg.idle&&idleT>7&&G.beat>nextIdle){nextIdle=Math.floor(G.beat)+(G.world.rest||pick([1,2,2,3]));idlePlay()}
   if(G.started&&G.cfg.world==='auto'&&!Q.get('w')&&wAge>50&&idleT>1.4&&$('#sheet').hidden)go(nextWorld(),G.look.x,G.look.y);
   G.stepFlood(m);G.world.update(Math.min(m,.05));
-  const paint=G.cfg.style!=='flat'&&(cur!=='nijimi'||G.cfg.style==='crayon'||G.cfg.style==='oil'),dc=paint?octx:ctx;dc.setTransform(G.dpr,0,0,G.dpr,0,0);dc.globalAlpha=1;G.world.draw(dc);
-  ctx.setTransform(G.dpr,0,0,G.dpr,0,0);ctx.globalAlpha=1;if(paint)Paint.draw(ctx,off,G.V().bg);
-  if(trans){trans.t+=dt/.85;if(trans.t>=1)trans=null;else{const o=trans,R=Math.hypot(Math.max(o.x,G.w-o.x),Math.max(o.y,G.h-o.y))*E.io(o.t);ctx.save();ctx.beginPath();ctx.rect(0,0,G.w,G.h);ctx.arc(o.x,o.y,R,0,TAU,true);ctx.clip('evenodd');ctx.drawImage(snap,0,0,G.w,G.h);ctx.restore()}}
+  const pen=G.cfg.style==='crayon'||G.cfg.style==='oil';if(!pen&&Strokes.k)Strokes.free();
+  /* もとの絵は、仕上げに使うぶんだけの細かさにする（端末への負担が大きいところ） */
+  const os=pen?1:Math.min(G.dpr,1.35),ow=Math.round(G.w*os),oh=Math.round(G.h*os);
+  const paint=G.cfg.style!=='flat'&&(cur!=='nijimi'||G.cfg.style==='crayon'||G.cfg.style==='oil'),dc=paint?octx:ctx,ds=paint?os:G.dpr;if(paint&&(off.width!==ow||off.height!==oh)){off.width=ow;off.height=oh}dc.setTransform(ds,0,0,ds,0,0);dc.globalAlpha=1;G.world.draw(dc);
+  ctx.setTransform(G.dpr,0,0,G.dpr,0,0);ctx.globalAlpha=1;if(paint)Paint.draw(ctx,off,G.V().bg,cur==='nijimi'&&!G.world.live.length&&!G.world.water?'n'+G.V().bg+G.world.gen:'');
+  if(trans){trans.t+=dt/.85;if(trans.t>=1){trans=null;snap.width=snap.height=1}else{const o=trans,R=Math.hypot(Math.max(o.x,G.w-o.x),Math.max(o.y,G.h-o.y))*E.io(o.t);ctx.save();ctx.beginPath();ctx.rect(0,0,G.w,G.h);ctx.arc(o.x,o.y,R,0,TAU,true);ctx.clip('evenodd');ctx.drawImage(snap,0,0,G.w,G.h);ctx.restore()}}
   for(const g of ghosts)if(g.p&&!g.idle&&!g.end){const a=g.p;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.35)';circ(ctx,a.x,a.y,20);ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke()}
 }
 
