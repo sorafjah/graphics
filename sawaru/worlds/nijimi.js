@@ -90,50 +90,16 @@ const Paint={k:null,
   `precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 S,C;uniform vec3 B;uniform float style;${NOISE_GLSL}
   vec3 at(vec2 p){return texture2D(T,p/C).rgb;}
   float inkOf(vec3 c){return clamp(distance(c,B)*2.,0.,1.);}
-  /* 色えんぴつ：斜めの細い線を重ねて、紙の目を残す */
-  float lines(vec2 p,float a,float seed){vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-   q.y+=(ns(q*.03+seed)-.5)*5.;
-   return ns(vec2(q.x*.045+seed,q.y*.36))*.72+ns(vec2(q.x*.11,q.y*.8+seed))*.28;}
-  vec3 pencil(vec2 p){vec2 w=(vec2(ns(p*.09),ns(p*.09+31.))-.5)*3.5;vec3 c=at(p+w);float k=inkOf(c);
-   float tooth=ns(p*.75)*.6+ns(p*.38+9.)*.4;
-   /* 角度は固定の2つを場所で混ぜる（少しずつ回すと、縞のゆがみが出る） */
-   float s1=smoothstep(.34,.66,mix(lines(p,-.85,1.),lines(p,-.6,5.),smoothstep(.4,.6,ns(p*.012)))*.78+tooth*.22);
-   float s2=smoothstep(.5,.75,lines(p,-.25,17.)*.75+tooth*.25);
-   float y=dot(c,vec3(.3,.59,.11));vec3 pig=clamp(mix(vec3(y),c,1.25),0.,1.);
-   vec3 paper=B*(1.+(tooth-.5)*.06);
-   vec3 col=mix(paper,pig,(s1*.68+.22+(tooth-.5)*.2)*smoothstep(0.,.22,k));
-   col*=mix(vec3(1.),mix(vec3(1.),pig,.55),s2*k*.7);
-   return col;}
-  /* 油絵：向きのそろった筆あとを置いていき、絵の具の盛り上がりに光を当てる */
-  vec4 daub(vec2 p,float cs,float seed){vec2 base=floor(p/cs);float top=-1.;vec4 res=vec4(0.);
-   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 id=base+vec2(float(i),float(j));
-    float r1=hs(id+seed),r2=hs(id+seed+19.3),r3=hs(id+seed+41.7);vec2 o=(id+vec2(.2+.6*r1,.2+.6*r2))*cs;
-    float a=ns(o*.006+seed)*5.+(r3-.5)*.7;vec2 d=p-o;vec2 q=vec2(d.x*cos(a)+d.y*sin(a),-d.x*sin(a)+d.y*cos(a));
-    float br=ns(vec2(q.x*.07,q.y*.75)+r1*50.);
-    float e=length(q/vec2(cs*1.25,cs*.72))+(br-.5)*.45;
-    if(e<1.&&r3>top){top=r3;vec3 c=at(o);float k=inkOf(c);
-     float y=dot(c,vec3(.3,.59,.11));c=clamp(mix(vec3(y),c,1.3),0.,1.);
-     c*=1.+(r2-.5)*.16*(.25+k);
-     float h=(br-.5)*.2+(q.y/(cs*.72))*.09+smoothstep(.55,1.,e)*(q.y>0.?.08:-.07);
-     res=vec4(c+h*(.1+.9*k),1.);}}
-   return res;}
-  vec3 oil(vec2 p){float cs=clamp(min(C.x,C.y)*.033,11.,22.);
-   vec3 here=at(p);vec4 big=daub(p,cs,3.);vec3 col=big.a>.5?big.rgb:here;
-   if(distance(here,col)>.16){vec4 sm=daub(p,cs*.45,71.);col=sm.a>.5?sm.rgb:here;if(distance(here,col)>.16)col=mix(col,here,.85);}
-   float weave=(sin(p.x*1.7)+sin(p.y*1.7))*.5*(ns(p*.2)*.6+.4);
-   return col*(1.+weave*.028*(1.-inkOf(col)*.7));}
   void main(){vec2 p=v*C;vec3 col;
-   if(style>2.5)col=oil(p);
-   else if(style>.5&&style<1.5)col=pencil(p);
-   else{vec2 px=v*S;vec2 w=(vec2(ns(px*.045),ns(px*.045+31.))-.5)*7./S+(vec2(ns(px*.25),ns(px*.25+11.))-.5)*3./S;
+   {vec2 px=v*S;vec2 w=(vec2(ns(px*.045),ns(px*.045+31.))-.5)*7./S+(vec2(ns(px*.25),ns(px*.25+11.))-.5)*3./S;
     vec2 e=2.6/S;vec3 c=texture2D(T,v+w).rgb,l=texture2D(T,v+w-vec2(e.x,0)).rgb,r=texture2D(T,v+w+vec2(e.x,0)).rgb,u=texture2D(T,v+w+vec2(0,e.y)).rgb,d=texture2D(T,v+w-vec2(0,e.y)).rgb;
     vec3 m=(c*2.+l+r+u+d)/6.;float grain=ns(px*.55)*.6+ns(px*.23+5.)*.4;float ink=inkOf(m);
     col=mix(m,B,.14);col=mix(col,B,ink*smoothstep(.45,.8,fb(px*.011))*.34);col*=1.+(grain-.5)*.17*ink;
     col*=1.+(ns(px*.31)-.5)*.045;
-    if(style>1.5){float y=dot(col,vec3(.3,.59,.11));col=vec3(y)*vec3(1.,.985,.95);}}
+    if(style>1.5&&style<2.5){float y=dot(col,vec3(.3,.59,.11));col=vec3(y)*vec3(1.,.985,.95);}}
    gl_FragColor=vec4(col,1.);}`);
   this.t=tex();k.cv.addEventListener('webglcontextlost',()=>{this.k=null})},
- draw(dst,src,bg){if(!this.k||this.k.g.isContextLost())this.init();if(!this.k){dst.drawImage(src,0,0,G.w,G.h);return}
+ draw(dst,src,bg){if((G.cfg.style==='crayon'||G.cfg.style==='oil')&&Strokes.draw(dst,src,bg))return;if(!this.k||this.k.g.isContextLost())this.init();if(!this.k){dst.drawImage(src,0,0,G.w,G.h);return}
   const{g,cv}=this.k,s=Math.min(G.dpr,G.low?.9:1.35),W=Math.round(G.w*s),H=Math.round(G.h*s);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   g.viewport(0,0,W,H);const q=this.p;g.useProgram(q.P);g.bindTexture(g.TEXTURE_2D,this.t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);
   g.uniform1i(q.u.T,0);g.uniform2f(q.u.S,W,H);g.uniform2f(q.u.C,G.w,G.h);g.uniform3fv(q.u.B,rgb(bg));g.uniform1f(q.u.style,{water:0,crayon:1,sumi:2,oil:3}[G.cfg.style]||0);g.drawArrays(g.TRIANGLE_STRIP,0,4);dst.drawImage(cv,0,0,G.w,G.h)}

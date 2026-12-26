@@ -4,10 +4,13 @@ WORLDS.gen={name:'げん',mood:'音あそび',inst:'string',bpm:92,key:57,
  init(){const wide=G.w>G.h,n=Math.max(4,Math.round((wide?6:8)*Math.min(1.15,.45+G.amt()*.55)));this.s=[];this.balls=[];this.fx=[];this.n=n;
   for(let i=0;i<n;i++){const y=G.h*(.13+.7*i/(n-1)),L=i%2===0,a=L?[G.w*.05,y]:[G.w*.24,y+G.h*(wide?.075:.05)],b=L?[G.w*.76,y+G.h*(wide?.075:.05)]:[G.w*.95,y];const N=40,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
    this.s.push({a,b,l,ux:dx/l,uy:dy/l,nx:dy/l,ny:-dx/l,d:new Float32Array(N+1),v:new Float32Array(N+1),N,c:i,glow:0,i,w:lerp(13,5,1-i/(n-1)),grab:null})}},
- deg(s,t){return (this.n-1-s.i)*2-2+Math.floor(t*3)},
+ deg(s,t){return (this.n-1-s.i)*2+1+Math.floor(t*3)},
  play(s,t,v){const x=s.a[0]+s.ux*s.l*t,y=s.a[1]+s.uy*s.l*t;S.note(x,y,{deg:this.deg(s,t),vel:clamp(v,.08,.75)});s.glow=1;if(G.cfg.color)s.c=G.nextC();this.fx.push({x,y,t:0,c:s.c,v});G.energy=Math.min(1,G.energy+.02)},
  silentTap:true,
- down(p){p.d.side=this.s.map(s=>this.side(s,p.x,p.y));p.d.g=null;this.fx.push({x:p.x,y:p.y,t:0,c:G.ci+1,v:.3})},
+ down(p){p.d.side=this.s.map(s=>this.side(s,p.x,p.y));p.d.g=null;this.fx.push({x:p.x,y:p.y,t:0,c:G.ci+1,v:.3});
+  /* さわった瞬間にも、いちばん近い弦が鳴る */
+  let b=null,m=1e9;this.s.forEach((s,i)=>{const q=p.d.side[i],t=clamp(q.t,.03,.97),e=Math.abs(q.d)+Math.abs(q.t-t)*s.l;if(e<m){m=e;b=[s,t]}});
+  if(b){const[s,t]=b,k=clamp(Math.round(t*s.N),2,s.N-2);for(let j=-2;j<=2;j++)if(k+j>0&&k+j<s.N)s.v[k+j]-=G.U*.5*(3-Math.abs(j));this.play(s,t,.42)}},
  side(s,x,y){const X=x-s.a[0],Y=y-s.a[1];return{d:X*s.nx+Y*s.ny,t:(X*s.ux+Y*s.uy)/s.l}},
  move(p){ this.s.forEach((s,i)=>{const q=this.side(s,p.x,p.y),o=p.d.side[i];
    if(p.d.g===s){} else if(!s.grab&&q.t>.02&&q.t<.98&&o.d*q.d<=0&&o.d!==q.d){ if(p.d.g)this.release(p); s.grab=p;p.d.g=s;p.d.dir=Math.sign(q.d-o.d)||1}

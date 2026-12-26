@@ -1,6 +1,6 @@
 /* 音。録音は使わず、すべてその場で合成する */
 const S=(()=>{
-  let ac=null,master,wet,whoosh,wg,t0=0,b0=0,bpm=96,timer=0,nextStep=0,live=0;
+  let ac=null,master,wet,whoosh,wg,t0=0,b0=0,bpm=96,timer=0,nextStep=0,live=0,lastN=0;
   const ks=new Map(), PENTA=[0,2,4,7,9];
   const PROG=[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,16]];
   let key=57;
@@ -33,7 +33,7 @@ const S=(()=>{
   function osc(type,fr,t,dur,peak,dest,atk=.003,fr2){
     const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur*.6);
     g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02);live++;o.onended=()=>{live--;g.disconnect()};return o;
+    o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02);live++;o.onended=()=>{live=Math.max(0,live-1);g.disconnect()};return o;
   }
   function nz(t,dur,peak,fr,q,dest,type='bandpass'){
     const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=S.noise;b.type=type;b.frequency.value=fr;b.Q.value=q;
@@ -48,7 +48,7 @@ const S=(()=>{
   const INST={
     mallet(m,t,v,p){const o=out(v,p,.25,t),q=f(m);osc('sine',q,t,.55,.55,o);osc('sine',q*3.93,t,.11,.22,o);nz(t,.02,.25,2400,.8,o)},
     glass(m,t,v,p){const o=out(v,p,.55,t),q=f(m+12);osc('sine',q,t,1.5,.3,o);osc('sine',q*2.756,t,.7,.1,o);osc('sine',q*5.4,t,.25,.05,o)},
-    string(m,t,v,p){const o=out(v*1.1,p,.35,t),s=ac.createBufferSource();s.buffer=karplus(m);s.connect(o);s.start(t);live++;s.onended=()=>{live--;o.disconnect()}},
+    string(m,t,v,p){const o=out(v*1.7,p,.35,t),s=ac.createBufferSource();s.buffer=karplus(m);s.connect(o);s.start(t);live++;s.onended=()=>{live=Math.max(0,live-1);o.disconnect()}},
     voice(m,t,v,p){const o=out(v,p,.2,t),q=f(m-12),a=ac.createBiquadFilter(),b=ac.createBiquadFilter();a.type=b.type='bandpass';a.Q.value=5;b.Q.value=8;
       a.frequency.setValueAtTime(360,t);a.frequency.exponentialRampToValueAtTime(pick([520,680,430]),t+.07);b.frequency.value=pick([900,1150,820]);const g=ac.createGain();g.gain.value=1.9;a.connect(g);b.connect(g);g.connect(o);
       osc('sawtooth',q*.86,t,.3,.8,a,.008,q);osc('sawtooth',q*.86,t,.26,.5,b,.008,q);nz(t,.018,.5,1300,1,o)},
@@ -59,7 +59,7 @@ const S=(()=>{
   const degMidi=d=>key+12*Math.floor(d/5)+PENTA[mod(d,5)];
   /* 高さは画面の上ほど高い。5音だけを使うので、どこをさわっても濁らない */
   function note(x,y,o={}){
-    if(!ac||!G.cfg.sound||live>46)return; const d=o.deg!==undefined?o.deg:Math.round((1-clamp(y/G.h))*12);
+    if(!ac||!G.cfg.sound)return;const T=performance.now();if(T-lastN>4000)live=0;if(live>46)return;lastN=T; const d=o.deg!==undefined?o.deg:Math.round((1-clamp(y/G.h))*12);
     const nm=G.cfg.voice==='auto'?(o.inst||G.world.inst||'mallet'):G.cfg.voice;
     INST[nm](degMidi(d)+(o.oct||0)*12,ac.currentTime+.002+(o.delay||0),(o.vel===undefined?.5:o.vel),x/G.w*2-1);
   }
